@@ -163,6 +163,12 @@ function cps_hc_gems_page_notifications() {
 		</div>
 	<?php } ?>
 
+	<?php if ( isset( $_GET['hc-response'] ) && 'email-failed' === $_GET['hc-response'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+		<div class="notice notice-error is-dismissible">
+			<p><strong><?php esc_html_e( 'The test email could not be sent.', 'surbma-magyar-woocommerce' ); ?></strong></p>
+		</div>
+	<?php } ?>
+
 	<?php // Permanent pro features notice (non-dismissible) ?>
 	<div class="notice notice-warning">
 		<p><strong>FIGYELEM!</strong> A HuCommerce Pro funkciók ideiglenesen ingyenesen elérhetőek ebben a bővítményben. Egy hamarosan érkező újabb verzióban ezek a funkciók átkerülnek egy különálló Pro bővítménybe. Így a Pro verzió megvásárlása nélkül a következő verziótól már nem tudod használni ezeket a funkciókat.</p>

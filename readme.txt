@@ -3,7 +3,7 @@ Contributors: Surbma, CherryPickStudios, xnagyg
 Tags: woocommerce, magyar, magyarország, webáruház, hungarian
 Requires at least: 5.3
 Tested up to: 7.1
-Stable tag: 2026.2.5
+Stable tag: 2026.2.6
 Requires PHP: 7.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -164,6 +164,15 @@ A HuCommerce bővítmény a következő külső szolgáltatást használja a tá
 - Adatvédelem: A Help Scout adatkezelésével kapcsolatos részletekért lásd a Help Scout adatvédelmi irányelveit és dokumentációját.
 
 == Changelog ==
+
+#### 2026.2.6
+
+*Kiadás dátuma: 2026-12-03*
+
+**SMTP SZOLGÁLTATÁS MODUL**
+
+- Biztonsági javítás: SMTP-tesztlevelet csak megfelelő jogosultsággal, védett adminűrlapról lehet küldeni. A tesztlevél a bejelentkezett felhasználó saját e-mail-címére érkezik. (Köszönjük a bejelentést: kta1kri)
+- Javítás: A felület külön hibaüzenetet jelenít meg, ha a tesztlevél küldése sikertelen.
 
 #### 2026.2.5
 
