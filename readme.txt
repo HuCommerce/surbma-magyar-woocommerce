@@ -3,7 +3,7 @@ Contributors: Surbma, CherryPickStudios, xnagyg
 Tags: woocommerce, magyar, magyarország, webáruház, hungarian
 Requires at least: 5.3
 Tested up to: 7.1
-Stable tag: 2026.2.6
+Stable tag: 2026.2.7
 Requires PHP: 7.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -164,6 +164,14 @@ A HuCommerce bővítmény a következő külső szolgáltatást használja a tá
 - Adatvédelem: A Help Scout adatkezelésével kapcsolatos részletekért lásd a Help Scout adatvédelmi irányelveit és dokumentációját.
 
 == Changelog ==
+
+#### 2026.2.7
+
+*Kiadás dátuma: 2026-12-04*
+
+**VÁROS AUTOMATIKUS KITÖLTÉSE MODUL**
+
+- Javítás: Az irányítószám-alapú településkitöltés meghagyja a WooCommerce saját pénztárfrissítését, így számlázási vagy szállítási cím gépelésekor nem indul frissítés minden leütésre. (Köszönjük a bejelentést: Szalai Bence)
 
 #### 2026.2.6
 
