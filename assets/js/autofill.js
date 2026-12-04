@@ -4,30 +4,14 @@ jQuery(document).ready(function($) {
 			const $postcodeField = $(`.woocommerce-page #${type}_postcode`);
 			const $cityField = $(`.woocommerce-page #${type}_city`);
 			
-			if (!$postcodeField.length) return;
-			
-			let cityFieldTouched = false;
-			let processingClick = false; // Flag to prevent multiple processing
+			if (!$postcodeField.length || !$cityField.length) return;
 
-			// Disable WooCommerce's event handlers for postcode fields only
-			window.setTimeout(function() {
-				// Completely unbind all events from postcode field that might interfere
-				$postcodeField.off();
-				
-				// Re-bind necessary handlers manually
-				$postcodeField.on('blur input change focusout keyup', postcodeHandler);
-				
-				// Remove WooCommerce's queue_update_checkout handler from all relevant fields
-				$('form.checkout').off('input keydown change', '.address-field input.input-text, .update_totals_on_change input.input-text');
-				
-				// Re-bind handler for all other fields (excluding postcode)
-				$('form.checkout').on('input keydown change', 
-					'.address-field input.input-text:not(#billing_postcode, #shipping_postcode), .update_totals_on_change input.input-text:not(#billing_postcode, #shipping_postcode)', 
-					function() {
-						$('body').trigger('update_checkout');
-					}
-				);
-			}, 100); // Increased timeout to ensure WooCommerce has set up its handlers
+			const $checkoutForm = $postcodeField.closest('form.checkout');
+			let cityFieldTouched = false;
+			let processingSelection = false;
+
+			// Leave WooCommerce's native checkout event handlers in place.
+			$postcodeField.on('input.hcAutofill change.hcAutofill blur.hcAutofill', postcodeHandler);
 
 			// Add position relative to the city field's parent element
 			$cityField.parent().css('position', 'relative');
@@ -71,7 +55,7 @@ jQuery(document).ready(function($) {
 				.appendTo('head');
 
 			// If city is manually added, don't change it
-			$cityField.on('keyup change', function() {
+			$cityField.on('input.hcAutofill change.hcAutofill', function() {
 				cityFieldTouched = true;
 			});
 
@@ -84,39 +68,42 @@ jQuery(document).ready(function($) {
 
 			// Handler function for postcode field
 			function postcodeHandler() {
-				if (processingClick) return; // Skip if we're already processing a click
-				
+				if (processingSelection) return;
+
 				const postcode = $postcodeField.val();
 				const cities = surbma_hc_data[postcode];
-				
-				if (postcode.length === 4 && cities && ($cityField.val() === '' || !cityFieldTouched)) {
-					if (cities.length === 1) {
-						// If there's only one city, set it directly
-						$cityField.val(cities[0]);
-						$tooltip.hide();
-						updateCityValidation();
-					} else {
-						// If there are multiple cities, show the tooltip
-						updateTooltip(cities);
+				const currentCity = $cityField.val();
 
-						// Clear the text field if it doesn't match any city in the list
-						if (!cities.includes($cityField.val())) {
-							$cityField.val('');
-						}
-					}
-					
-					// Handle validation classes
-					updateCityValidation();
-					
-					// Only trigger update_checkout if the city field has a value
-					if ($cityField.val() !== '') {
-						triggerUpdateCheckout();
-					}
-				} else {
+				if (postcode.length !== 4 || !cities || (currentCity !== '' && cityFieldTouched)) {
 					$tooltip.hide();
+					return;
+				}
+
+				if (cities.length === 1) {
+					$tooltip.hide();
+					setCity(cities[0]);
+				} else {
+					if (!cities.includes(currentCity)) {
+						$cityField.val('');
+					}
+					updateCityValidation();
+					updateTooltip(cities);
 				}
 			}
-			
+
+			function setCity(city) {
+				const changed = $cityField.val() !== city;
+				if (changed) {
+					$cityField.val(city);
+				}
+				updateCityValidation();
+
+				if (changed && $checkoutForm.length) {
+					// Let WooCommerce clear its own queued update and recalculate once.
+					$checkoutForm.trigger('update');
+				}
+			}
+
 			// Function to update tooltip with city options
 			function updateTooltip(cities) {
 				$tooltip.empty();
@@ -137,43 +124,15 @@ jQuery(document).ready(function($) {
 						class: 'city-option',
 						text: city,
 						css: optionStyle,
-						mousedown: function(e) { // Using mousedown instead of click
+						mousedown: function(e) {
 							e.preventDefault();
 							e.stopPropagation();
-							
-							processingClick = true;
-							
-							// Set the city value immediately
-							$cityField.val(city);
+							processingSelection = true;
 							cityFieldTouched = true;
-							
-							// Hide tooltip immediately
+							setCity(city);
+							$cityField.trigger('focus');
 							$tooltip.hide();
-							
-							// Focus the city field
-							$cityField.focus();
-							
-							// Update validation
-							updateCityValidation();
-							
-							// Force trigger events in a specific sequence with timeouts
-							setTimeout(function() {
-								$cityField.trigger('change');
-								
-								setTimeout(function() {
-									// Force blur from postcode field
-									$postcodeField.blur();
-									
-									// Move focus elsewhere (to a safe element)
-									$('body').focus();
-									
-									// Trigger update checkout
-									triggerUpdateCheckout();
-									
-									// Reset processing flag
-									processingClick = false;
-								}, 50);
-							}, 50);
+							processingSelection = false;
 						}
 					}).appendTo($tooltip);
 				});
@@ -195,15 +154,10 @@ jQuery(document).ready(function($) {
 				}
 			}
 			
-			// Function to trigger update checkout with delay
-			function triggerUpdateCheckout() {
-				setTimeout(function() {
-					$('body').trigger('update_checkout');
-				}, 200);
-			}
-
 			// Show tooltip when city field is active and there are multiple options
-			$cityField.on('click focus', function() {
+			$cityField.on('click.hcAutofill focus.hcAutofill', function() {
+				if (processingSelection) return;
+
 				const postcode = $postcodeField.val();
 				const cities = surbma_hc_data[postcode];
 				

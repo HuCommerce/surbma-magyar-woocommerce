@@ -3,18 +3,25 @@
 // Prevent direct access to the plugin
 defined( 'ABSPATH' ) || exit;
 
-add_action( 'init', static function() {
-	$test_email_request = isset( $_GET['hc-test-email'] ) ? sanitize_text_field( wp_unslash( $_GET['hc-test-email'] ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $test_email_request ) {
-		$subject = esc_html__( 'HuCommerce test email', 'surbma-magyar-woocommerce' );
-		$body = esc_html__( 'Congratulations! The SMTP settings are correct.', 'surbma-magyar-woocommerce' );
-		wp_mail( $test_email_request, $subject, $body );
-
-		// Remove query parameter from url
-		$url = esc_url_raw( remove_query_arg( 'hc-test-email' ) );
-		$url = add_query_arg( 'hc-response', 'email-sent', $url );
-		wp_redirect( $url );
+add_action( 'admin_post_cps_hc_gems_send_test_email', static function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to perform this action.', 'surbma-magyar-woocommerce' ), '', array( 'response' => 403 ) );
 	}
+
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+		wp_die( esc_html__( 'Invalid request method.', 'surbma-magyar-woocommerce' ), '', array( 'response' => 405 ) );
+	}
+
+	check_admin_referer( 'cps_hc_gems_send_test_email' );
+
+	$recipient = wp_get_current_user()->user_email;
+	$subject   = __( 'HuCommerce test email', 'surbma-magyar-woocommerce' );
+	$body      = __( 'Congratulations! The SMTP settings are correct.', 'surbma-magyar-woocommerce' );
+	$sent      = is_email( $recipient ) && wp_mail( $recipient, $subject, $body );
+
+	$url = add_query_arg( 'hc-response', $sent ? 'email-sent' : 'email-failed', admin_url( 'admin.php?page=cps_hc_gems_modules' ) );
+	wp_safe_redirect( $url, 303 );
+	exit;
 } );
 
 // Admin options menu - auto-generated from pages config

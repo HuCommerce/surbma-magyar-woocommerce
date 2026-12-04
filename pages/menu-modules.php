@@ -30,6 +30,10 @@ function cps_hc_gems_render_menu_modules() {
 	global $cps_hc_gems_options;
 
 	?>
+	<form id="cps-hc-gems-test-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+		<input type="hidden" name="action" value="cps_hc_gems_send_test_email" />
+		<?php wp_nonce_field( 'cps_hc_gems_send_test_email', '_wpnonce', false ); ?>
+	</form>
 	<form class="uk-form-stacked" method="post" action="options.php">
 		<?php settings_fields( 'cps_hc_gems_fields_options' ); ?>
 
@@ -607,12 +611,7 @@ function cps_hc_gems_render_menu_modules() {
 			<li>
 				<h3 class="uk-card-title"><?php esc_html_e( 'SMTP service', 'surbma-magyar-woocommerce' ); ?></h3>
 
-				<?php
-					$current_user = wp_get_current_user();
-					$current_user_email = urlencode( $current_user->user_email );
-				?>
-
-				<a href="<?php echo esc_url( add_query_arg( 'hc-test-email', $current_user_email ) ); ?>" class="uk-button uk-button-primary" uk-tooltip="title: <?php esc_html_e( 'Clicking on this button will send a test email to the actual user\'s email address.', 'surbma-magyar-woocommerce' ); ?>; pos: right"><?php esc_html_e( 'Send test email', 'surbma-magyar-woocommerce' ); ?></a>
+				<button type="submit" form="cps-hc-gems-test-email" class="uk-button uk-button-primary" uk-tooltip="title: <?php esc_html_e( 'Clicking on this button will send a test email to the actual user\'s email address.', 'surbma-magyar-woocommerce' ); ?>; pos: right"><?php esc_html_e( 'Send test email', 'surbma-magyar-woocommerce' ); ?></button>
 
 				<h5 class="uk-heading-divider uk-text-bold"><?php esc_html_e( 'Module settings', 'surbma-magyar-woocommerce' ); ?></h5>
 				<ul class="cps-form-fields uk-list uk-list-divider">
