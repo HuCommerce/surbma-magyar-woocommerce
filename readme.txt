@@ -165,6 +165,10 @@ A HuCommerce bővítmény a következő külső szolgáltatást használja a tá
 
 == Changelog ==
 
+= Unreleased =
+
+Fix: Debounce checkout updates after postcode autofill, re-trigger change on the city field and refresh a manually edited city when the postcode changes (props @szepeviktor).
+
 #### 2026.2.7
 
 *Kiadás dátuma: 2026-12-04*
