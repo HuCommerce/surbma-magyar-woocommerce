@@ -4,7 +4,7 @@
  * Plugin URI: https://www.hucommerce.hu/
  * Description: Hasznos kiegészítések és javítások a magyar WooCommerce webáruházakhoz.
  * 
- * Version: 2026.2.7
+ * Version: 2026.2.8
  * 
  * Author: HuCommerce.hu
  * Author URI: https://www.hucommerce.hu/
