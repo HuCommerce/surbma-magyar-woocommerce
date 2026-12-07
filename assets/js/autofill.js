@@ -1,5 +1,28 @@
 jQuery(document).ready(function($) {
 	if (typeof surbma_hc_data != 'undefined') {
+		let autofillUpdateTimer = null;
+		let settingCity = false;
+		const AUTOFILL_UPDATE_DELAY = 1000;
+
+		// Cancel our pending refresh whenever WooCommerce starts its own.
+		$(document.body).on('update_checkout.hcAutofill', function() {
+			clearTimeout(autofillUpdateTimer);
+			autofillUpdateTimer = null;
+		});
+
+		// Further address typing postpones the pending refresh.
+		$(document).on('keydown.hcAutofill', 'form.checkout .address-field input.input-text, form.checkout .update_totals_on_change input.input-text', function(e) {
+			if (autofillUpdateTimer && e.which !== 9) scheduleCheckoutUpdate($(this).closest('form.checkout'));
+		});
+
+		function scheduleCheckoutUpdate($form) {
+			clearTimeout(autofillUpdateTimer);
+			autofillUpdateTimer = setTimeout(function() {
+				autofillUpdateTimer = null;
+				$form.trigger('update');
+			}, AUTOFILL_UPDATE_DELAY);
+		}
+
 		function handlePostcodeCity(type) {
 			const $postcodeField = $(`.woocommerce-page #${type}_postcode`);
 			const $cityField = $(`.woocommerce-page #${type}_city`);
@@ -8,6 +31,7 @@ jQuery(document).ready(function($) {
 
 			const $checkoutForm = $postcodeField.closest('form.checkout');
 			let cityFieldTouched = false;
+			let lastPostcode = '';
 			let processingSelection = false;
 
 			// Leave WooCommerce's native checkout event handlers in place.
@@ -56,11 +80,12 @@ jQuery(document).ready(function($) {
 
 			// If city is manually added, don't change it
 			$cityField.on('input.hcAutofill change.hcAutofill', function() {
+				if (settingCity) return;
 				cityFieldTouched = true;
 			});
 
 			// Close tooltip when clicking outside or focusing on another field
-			$(document).on('click focusin', function(e) {
+			$(document).on('click.hcAutofill focusin.hcAutofill', function(e) {
 				if (!$(e.target).closest('.city-tooltip').length && !$(e.target).is($cityField)) {
 					$tooltip.hide();
 				}
@@ -73,6 +98,12 @@ jQuery(document).ready(function($) {
 				const postcode = $postcodeField.val();
 				const cities = surbma_hc_data[postcode];
 				const currentCity = $cityField.val();
+
+				// A new postcode replaces a previously autofilled or manually edited city.
+				if (postcode !== lastPostcode) {
+					if (surbma_hc_data[lastPostcode]) cityFieldTouched = false;
+					lastPostcode = postcode;
+				}
 
 				if (postcode.length !== 4 || !cities || (currentCity !== '' && cityFieldTouched)) {
 					$tooltip.hide();
@@ -98,9 +129,15 @@ jQuery(document).ready(function($) {
 				}
 				updateCityValidation();
 
-				if (changed && $checkoutForm.length) {
-					// Let WooCommerce clear its own queued update and recalculate once.
-					$checkoutForm.trigger('update');
+				if (changed) {
+					// Tell other scripts about the new value, without marking the city as manually edited.
+					try {
+						settingCity = true;
+						$cityField.trigger('change');
+					} finally {
+						settingCity = false;
+					}
+					if ($checkoutForm.length) scheduleCheckoutUpdate($checkoutForm);
 				}
 			}
 
