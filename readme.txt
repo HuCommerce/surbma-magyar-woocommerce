@@ -3,7 +3,7 @@ Contributors: Surbma, CherryPickStudios, xnagyg
 Tags: woocommerce, magyar, magyarország, webáruház, hungarian
 Requires at least: 5.3
 Tested up to: 7.1
-Stable tag: 2026.2.7
+Stable tag: 2026.2.8
 Requires PHP: 7.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -165,7 +165,9 @@ A HuCommerce bővítmény a következő külső szolgáltatást használja a tá
 
 == Changelog ==
 
-= Unreleased =
+= 2026.2.8 =
+
+*Kiadás dátuma: 2026-12-07*
 
 Fix: Debounce checkout updates after postcode autofill, re-trigger change on the city field and refresh a manually edited city when the postcode changes (props @szepeviktor).
 
@@ -176,6 +178,10 @@ Fix: Debounce checkout updates after postcode autofill, re-trigger change on the
 **VÁROS AUTOMATIKUS KITÖLTÉSE MODUL**
 
 - Javítás: Az irányítószám-alapú településkitöltés meghagyja a WooCommerce saját pénztárfrissítését, így számlázási vagy szállítási cím gépelésekor nem indul frissítés minden leütésre. (Köszönjük a bejelentést: Szalai Bence)
+
+**SMTP SZOLGÁLTATÁS MODUL**
+
+- Biztonsági javítás: SMTP-tesztlevelet csak megfelelő jogosultsággal, védett adminűrlapról lehet küldeni. A tesztlevél a bejelentkezett felhasználó saját e-mail-címére érkezik. (Köszönjük a bejelentést: kta1kri)
 
 #### 2026.2.6
 
