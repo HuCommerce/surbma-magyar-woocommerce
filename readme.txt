@@ -165,11 +165,13 @@ A HuCommerce bővítmény a következő külső szolgáltatást használja a tá
 
 == Changelog ==
 
-= 2026.2.8 =
+#### 2026.2.8
 
 *Kiadás dátuma: 2026-12-07*
 
-Fix: Debounce checkout updates after postcode autofill, re-trigger change on the city field and refresh a manually edited city when the postcode changes (props @szepeviktor).
+**VÁROS AUTOMATIKUS KITÖLTÉSE MODUL**
+
+- Javítás: Az irányítószám alapján történő településkitöltés után a pénztár egyszer, késleltetve frissül. A város mező kitöltés után változást jelez, a kézzel átírt település pedig új irányítószámnál is frissül, számlázási és szállítási címnél is. (Köszönjük a közreműködést: Szépe Viktor, @szepeviktor)
 
 #### 2026.2.7
 
